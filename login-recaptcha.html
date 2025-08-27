@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>reCAPTCHA Backend Test</title>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #response { margin-top: 20px; padding: 10px; border: 1px solid #ccc; background-color: #f9f9f9; white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+    <h1>Tes Backend reCAPTCHA</h1>
+    <p>Halaman ini akan mengirim request ke endpoint login siswa Anda setelah reCAPTCHA berhasil.</p>
+
+    <form id="login-form">
+        <input type="hidden" id="email" value="email@gmail.com">
+        <input type="hidden" id="password" value="Password123!.">
+    </form>
+
+    <button
+        class="g-recaptcha"
+        data-sitekey="6LctIKwrAAAAAFYwYkFNnwcl0k8FlSz6NiSKt9qF" 
+        data-callback="handleSuccess"
+        data-error-callback="handleError">
+        Mulai Tes Login
+    </button>
+
+    <h3>Hasil dari Backend:</h3>
+    <div id="response">Menunggu hasil...</div>
+
+    <script>
+        // 3. Fungsi ini akan dipanggil jika reCAPTCHA sukses
+        async function handleSuccess(token) {
+            console.log('Token reCAPTCHA diterima:', token);
+            document.getElementById('response').textContent = 'Token diterima, mengirim ke backend...';
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const requestBody = {
+                email: email,
+                password: password,
+                g_recaptcha_response: token,
+                remember_me: true
+            };
+
+            try {
+                // Ganti URL jika backend Anda berjalan di port yang berbeda
+                const response = await fetch('http://localhost:3000/api/v1/auth/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                const responseData = await response.json();
+
+                // Tampilkan respons mentah dari backend
+                document.getElementById('response').textContent = `Status: ${response.status}\n\n${JSON.stringify(responseData, null, 2)}`;
+            
+            } catch (error) {
+                console.error('Fetch error:', error);
+                document.getElementById('response').textContent = 'Gagal menghubungi server. Pastikan server backend berjalan dan tidak ada masalah CORS.';
+            }
+        }
+
+        // Fungsi ini akan dipanggil jika reCAPTCHA error
+        function handleError() {
+            document.getElementById('response').textContent = 'Verifikasi reCAPTCHA gagal di sisi klien.';
+        }
+    </script>
+</body>
+</html>
